@@ -1,4 +1,3 @@
-// src/ai/flows/provide-coping-strategies.ts
 'use server';
 
 /**
@@ -17,9 +16,14 @@ const ProvideCopingStrategiesInputSchema = z.object({
 });
 export type ProvideCopingStrategiesInput = z.infer<typeof ProvideCopingStrategiesInputSchema>;
 
+const CopingStrategySchema = z.object({
+    title: z.string().describe('The title of the coping strategy.'),
+    description: z.string().describe('A detailed description of the coping strategy.'),
+});
+
 const ProvideCopingStrategiesOutputSchema = z.object({
   copingStrategies: z
-    .string()
+    .array(CopingStrategySchema)
     .describe('A list of coping strategies tailored to the quiz results.'),
 });
 export type ProvideCopingStrategiesOutput = z.infer<typeof ProvideCopingStrategiesOutputSchema>;
@@ -34,7 +38,7 @@ const prompt = ai.definePrompt({
   name: 'provideCopingStrategiesPrompt',
   input: {schema: ProvideCopingStrategiesInputSchema},
   output: {schema: ProvideCopingStrategiesOutputSchema},
-  prompt: `Based on the following quiz results: {{{quizResults}}}, provide a list of coping strategies and techniques the user can employ to proactively manage their mental well-being.  Tailor the advice to the specific issues identified in the quiz results.`,
+  prompt: `Based on the following quiz results: {{{quizResults}}}, provide a list of coping strategies and techniques the user can employ to proactively manage their mental well-being. Each strategy should have a 'title' and a 'description'. Tailor the advice to the specific issues identified in the quiz results.`,
 });
 
 const provideCopingStrategiesFlow = ai.defineFlow(

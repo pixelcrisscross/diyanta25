@@ -1,6 +1,11 @@
 // This file defines the type for an assessment and is used for client-side history.
 // In a real application, you would replace this with a proper database schema.
 
+export type CopingStrategy = {
+    title: string;
+    description: string;
+}
+
 export type Assessment = {
     id: string;
     date: string; // ISO 8601 date string
@@ -8,7 +13,8 @@ export type Assessment = {
     score: number; // Percentage
     details: {
         analysis: string;
-        copingStrategies: string[];
+        detailedAnalysis: string;
+        copingStrategies: CopingStrategy[];
     };
 };
 

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { Assessment } from "@/lib/assessment-history";
+import { Assessment, CopingStrategy } from "@/lib/assessment-history";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { History as HistoryIcon } from "lucide-react";
+import { History as HistoryIcon, BookOpen } from "lucide-react";
 import { HistorySummary } from "./history-summary";
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
@@ -36,7 +36,7 @@ export default function HistoryPage() {
   }, []);
 
   if (isLoading) {
-    return <div>Loading history...</div>
+    return <div className="text-center">Loading history...</div>
   }
 
   return (
@@ -78,15 +78,34 @@ export default function HistoryPage() {
                       </AccordionTrigger>
                     <AccordionContent>
                       <CardContent className="p-4 pt-0">
-                        <div className="prose prose-sm max-w-none text-foreground dark:prose-invert">
-                            <h4 className="font-semibold mt-4 text-primary">AI Analysis</h4>
-                            <p className="text-muted-foreground mt-2">{assessment.details.analysis}</p>
-                            <h4 className="font-semibold mt-4 text-primary">Suggested Strategies:</h4>
-                            <ul className="list-disc pl-5 mt-2 space-y-1">
-                                {assessment.details.copingStrategies.map((strategy, index) => (
-                                    <li key={index}>{strategy}</li>
-                                ))}
-                            </ul>
+                        <div className="space-y-4">
+                            <div>
+                                <h4 className="font-semibold text-primary">Key Findings</h4>
+                                <p className="text-muted-foreground mt-1">{assessment.details.analysis}</p>
+                            </div>
+                             <Accordion type="single" collapsible>
+                                <AccordionItem value="item-1">
+                                    <AccordionTrigger className="text-base font-semibold">
+                                        <div className="flex items-center gap-2">
+                                            <BookOpen className="h-4 w-4" />
+                                            <span>View Detailed Analysis</span>
+                                        </div>
+                                    </AccordionTrigger>
+                                    <AccordionContent className="pt-2 text-foreground/80">
+                                        {assessment.details.detailedAnalysis}
+                                    </AccordionContent>
+                                </AccordionItem>
+                            </Accordion>
+                            <div>
+                                <h4 className="font-semibold text-primary">Suggested Strategies:</h4>
+                                <ul className="list-disc pl-5 mt-2 space-y-2">
+                                    {assessment.details.copingStrategies.map((strategy: CopingStrategy, index: number) => (
+                                        <li key={index}>
+                                            <strong>{strategy.title}:</strong> {strategy.description}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
                         </div>
                       </CardContent>
                     </AccordionContent>

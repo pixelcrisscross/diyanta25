@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Lightbulb, Info, FileText, ExternalLink, ShieldAlert } from "lucide-react";
+import { Lightbulb, Info, FileText, ExternalLink, ShieldAlert, BookOpen } from "lucide-react";
 import Link from "next/link";
 
 function ResultsDisplay() {
@@ -21,7 +21,6 @@ function ResultsDisplay() {
 
   useEffect(() => {
     const fetchResults = async () => {
-      // Use sessionStorage for better data persistence across refreshes
       const resultsData = sessionStorage.getItem("latestAssessmentResults");
       if (!resultsData) {
         setError("Could not find assessment results. Please take the assessment again.");
@@ -40,39 +39,40 @@ function ResultsDisplay() {
           analyzeQuizResults({ quizResponses: JSON.stringify(quizResponses) }),
           provideCopingStrategies({ quizResults: JSON.stringify(quizResponses) })
         ]);
-
+        
         if (analysisResult && strategiesResult) {
             const totalScore = answers.reduce((acc: number, ans: any) => acc + ans.answerValue, 0);
             const maxScore = answers.length * 3;
             const scorePercentage = Math.round((totalScore / maxScore) * 100);
 
             const newAssessment = {
-                id: (Math.random() + 1).toString(36).substring(7), // more robust id
+                id: (Math.random() + 1).toString(36).substring(7),
                 date: new Date().toISOString(),
                 summary: analysisResult.analysis.substring(0, 70) + "...",
                 score: scorePercentage,
                 details: {
                     analysis: analysisResult.analysis,
-                    copingStrategies: strategiesResult.copingStrategies.split('\n').filter(s => s.trim() !== ''),
+                    detailedAnalysis: analysisResult.detailedAnalysis,
+                    copingStrategies: strategiesResult.copingStrategies,
                 }
             };
             
             const history = JSON.parse(localStorage.getItem('assessmentHistory') || '[]');
             history.unshift(newAssessment);
             localStorage.setItem('assessmentHistory', JSON.stringify(history));
+
+            setAnalysis(analysisResult);
+            setStrategies(strategiesResult);
+        } else {
+             setError("There was an issue generating your results. Please try again.");
         }
-
-        setAnalysis(analysisResult);
-        setStrategies(strategiesResult);
         
-        // Clear results after processing
-        sessionStorage.removeItem("latestAssessmentResults");
-
       } catch (e) {
         console.error(e);
         setError("An error occurred while analyzing your results. Please try again.");
       } finally {
         setIsLoading(false);
+        sessionStorage.removeItem("latestAssessmentResults");
       }
     };
 
@@ -122,23 +122,36 @@ function ResultsDisplay() {
       <CardContent className="space-y-10 p-6 md:p-8">
         {analysis && (
           <div className="p-6 bg-secondary/30 rounded-lg">
-            <h3 className="flex items-center text-xl font-semibold mb-3"><FileText className="mr-3 text-primary" />AI-Generated Analysis</h3>
-            <p className="text-foreground/90 leading-relaxed">{analysis.analysis}</p>
+            <h3 className="flex items-center text-xl font-semibold mb-3"><FileText className="mr-3 text-primary" />Key Findings</h3>
+            <p className="text-foreground/90 leading-relaxed mb-4">{analysis.analysis}</p>
+             <Accordion type="single" collapsible>
+                <AccordionItem value="item-1">
+                    <AccordionTrigger className="text-base font-semibold">
+                        <div className="flex items-center gap-2">
+                            <BookOpen className="h-4 w-4" />
+                            <span>View Detailed Analysis</span>
+                        </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="pt-2 text-foreground/80">
+                        {analysis.detailedAnalysis}
+                    </AccordionContent>
+                </AccordionItem>
+            </Accordion>
           </div>
         )}
         
-        {strategies && strategies.copingStrategies && (
+        {strategies && strategies.copingStrategies && strategies.copingStrategies.length > 0 && (
             <div>
-                 <h3 className="flex items-center text-xl font-semibold mb-4"><Lightbulb className="mr-3 text-primary" />Personalized Coping Strategies</h3>
-                <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
-                    <AccordionItem value="item-1">
-                        <AccordionTrigger className="text-lg">View Recommended Strategies</AccordionTrigger>
-                        <AccordionContent className="prose prose-sm max-w-none prose-ul:list-disc prose-ul:pl-6 pt-2">
-                           {strategies.copingStrategies.split('\n').filter(s => s.trim() !== '').map((strat, i) => (
-                             <p key={i}>{strat}</p>
-                           ))}
-                        </AccordionContent>
-                    </AccordionItem>
+                <h3 className="flex items-center text-xl font-semibold mb-4"><Lightbulb className="mr-3 text-primary" />Personalized Coping Strategies</h3>
+                <Accordion type="multiple" className="w-full space-y-2">
+                    {strategies.copingStrategies.map((strat, i) => (
+                        <AccordionItem value={`item-${i}`} key={i} className="bg-background/50 rounded-lg border px-2">
+                            <AccordionTrigger className="text-lg font-medium text-left py-3">{strat.title}</AccordionTrigger>
+                            <AccordionContent className="prose prose-sm max-w-none prose-p:text-foreground/90 pt-1 pb-3">
+                                <p>{strat.description}</p>
+                            </AccordionContent>
+                        </AccordionItem>
+                    ))}
                 </Accordion>
             </div>
         )}
@@ -171,7 +184,7 @@ function ResultsDisplay() {
 export default function ResultsPage() {
     return (
         <div className="py-8">
-            <Suspense fallback={<div>Loading your personalized results...</div>}>
+            <Suspense fallback={<div className="text-center">Loading your personalized results...</div>}>
                 <ResultsDisplay />
             </Suspense>
         </div>

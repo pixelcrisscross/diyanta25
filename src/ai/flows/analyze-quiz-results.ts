@@ -23,7 +23,8 @@ export type AnalyzeQuizResultsInput = z.infer<typeof AnalyzeQuizResultsInputSche
 const AnalyzeQuizResultsOutputSchema = z.object({
   analysis: z
     .string()
-    .describe('The analysis of the quiz responses, including areas of concern and personalized advice.'),
+    .describe('A concise, 2-3 sentence summary of the quiz responses, identifying key areas of concern.'),
+  detailedAnalysis: z.string().describe('A more detailed analysis of the quiz responses, expanding on the key findings.'),
   resources: z
     .array(
       z.object({
@@ -43,7 +44,12 @@ const prompt = ai.definePrompt({
   name: 'analyzeQuizResultsPrompt',
   input: {schema: AnalyzeQuizResultsInputSchema},
   output: {schema: AnalyzeQuizResultsOutputSchema},
-  prompt: `You are a mental health expert. Analyze the following quiz responses and provide personalized advice and resources based on the identified areas of concern.\n\nQuiz Responses: {{{quizResponses}}}`,
+  prompt: `You are a mental health expert. Analyze the following quiz responses. 
+  1. Provide a short, 2-3 sentence 'analysis' summary of the key concerns.
+  2. Provide a 'detailedAnalysis' that expands on the summary.
+  3. Provide a list of 'resources' based on the identified areas of concern.
+  
+  Quiz Responses: {{{quizResponses}}}`,
 });
 
 const analyzeQuizResultsFlow = ai.defineFlow(

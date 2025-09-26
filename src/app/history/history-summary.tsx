@@ -15,9 +15,13 @@ export function HistorySummary({ history }: { history: Assessment[] }) {
 
   useEffect(() => {
     const getSummary = async () => {
+      if (history.length === 0) {
+        setIsLoading(false);
+        return;
+      }
       try {
         const historyString = history
-          .map(h => `Date: ${h.date}, Summary: ${h.summary}, Analysis: ${h.details.analysis}`)
+          .map(h => `Date: ${h.date}, Summary: ${h.summary}, Detailed Analysis: ${h.details.detailedAnalysis}`)
           .join('\n---\n');
         
         const result = await summarizeAssessmentHistory({ assessmentHistory: historyString });
@@ -32,6 +36,8 @@ export function HistorySummary({ history }: { history: Assessment[] }) {
 
     getSummary();
   }, [history]);
+
+  if (history.length === 0) return null;
 
   return (
     <Card className="bg-primary/10 border-primary/20">
