@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "home-hero",
+      "description": "A person meditating in a serene, green environment.",
+      "imageUrl": "https://images.unsplash.com/photo-1753015557222-a54aac7cf0fe?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzZXJlbmUlMjBuYXR1cmV8ZW58MHx8fHwxNzU4ODc4MzgyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "serene nature"
+    },
+    {
+      "id": "support-hero",
+      "description": "Two hands gently holding each other, symbolizing support.",
+      "imageUrl": "https://images.unsplash.com/photo-1590841553603-1409d5672c3b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdXBwb3J0JTIwaGVscHxlbnwwfHx8fDE3NTg4ODQ1NTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "support help"
+    }
+  ]
 }
