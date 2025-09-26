@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Lightbulb, Info, FileText } from "lucide-react";
+import { assessmentHistory, Assessment } from "@/lib/assessment-history";
 
 function ResultsDisplay() {
   const router = useRouter();
@@ -26,8 +27,6 @@ function ResultsDisplay() {
         setIsLoading(false);
         return;
       }
-      
-      localStorage.removeItem("latestAssessmentResults");
 
       try {
         const answers = JSON.parse(resultsData);
@@ -41,8 +40,31 @@ function ResultsDisplay() {
           provideCopingStrategies({ quizResults: JSON.stringify(quizResponses) })
         ]);
 
+        if (analysisResult && strategiesResult) {
+            const totalScore = answers.reduce((acc: number, ans: any) => acc + ans.answerValue, 0);
+            const maxScore = answers.length * 3;
+            const scorePercentage = Math.round((totalScore / maxScore) * 100);
+
+            const newAssessment: Assessment = {
+                id: (assessmentHistory.length + 1).toString(),
+                date: new Date().toISOString().split('T')[0],
+                summary: analysisResult.analysis.substring(0, 50) + "...",
+                score: scorePercentage,
+                details: {
+                    analysis: analysisResult.analysis,
+                    copingStrategies: strategiesResult.copingStrategies.split('\n'),
+                }
+            };
+
+            // This is a mock - in a real app, you'd save this to a database
+            console.log("Adding to history (mock):", newAssessment);
+            // assessmentHistory.unshift(newAssessment);
+        }
+
         setAnalysis(analysisResult);
         setStrategies(strategiesResult);
+        
+        localStorage.removeItem("latestAssessmentResults");
 
       } catch (e) {
         console.error(e);
