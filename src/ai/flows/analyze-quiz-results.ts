@@ -25,7 +25,12 @@ const AnalyzeQuizResultsOutputSchema = z.object({
     .string()
     .describe('The analysis of the quiz responses, including areas of concern and personalized advice.'),
   resources: z
-    .string()
+    .array(
+      z.object({
+        name: z.string().describe('The name of the resource.'),
+        url: z.string().describe('The URL for the resource.'),
+      })
+    )
     .describe('A list of resources that the user can use to get help.'),
 });
 export type AnalyzeQuizResultsOutput = z.infer<typeof AnalyzeQuizResultsOutputSchema>;

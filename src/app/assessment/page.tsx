@@ -1,14 +1,15 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { quizQuestions, QuizQuestion, QuizOption } from "@/lib/quiz-questions";
+import { quizQuestions, QuizQuestion } from "@/lib/quiz-questions";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 type Answer = {
   questionId: string;
@@ -46,61 +47,105 @@ export default function AssessmentPage() {
         setCurrentQuestionIndex(currentQuestionIndex + 1);
         setSelectedOption(null);
       } else {
-        // Last question, finish assessment
-        localStorage.setItem("latestAssessmentResults", JSON.stringify(updatedAnswers));
-        router.push("/assessment/results");
+        // This is handled by the finish button now
       }
+    }
+  };
+
+  const handleFinish = () => {
+    if (selectedOption === null) return;
+
+    const optionValue = parseInt(selectedOption, 10);
+    const chosenOption = currentQuestion.options.find(o => o.value === optionValue);
+
+    if (chosenOption) {
+      const newAnswer: Answer = {
+        questionId: currentQuestion.id,
+        questionText: currentQuestion.text,
+        answerValue: chosenOption.value,
+        answerText: chosenOption.text,
+      };
+      const finalAnswers = [...answers, newAnswer];
+      
+      // Store in session storage to be more robust than local storage
+      sessionStorage.setItem("latestAssessmentResults", JSON.stringify(finalAnswers));
+      router.push("/assessment/results");
     }
   };
 
   const handleBack = () => {
     if (currentQuestionIndex > 0) {
       setCurrentQuestionIndex(currentQuestionIndex - 1);
+      // Also remove the last answer
+      const previousAnswer = answers[answers.length - 1];
       setAnswers(answers.slice(0, -1));
-      setSelectedOption(null);
+      setSelectedOption(previousAnswer ? previousAnswer.answerValue.toString() : null);
     } else {
         router.back();
     }
   };
 
+  const isLastQuestion = currentQuestionIndex === quizQuestions.length - 1;
+
   return (
-    <div className="mx-auto max-w-2xl">
-      <Card>
+    <div className="mx-auto max-w-2xl py-8">
+      <Card className="shadow-2xl">
         <CardHeader>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-muted-foreground">
+            <h2 className="text-sm font-semibold text-muted-foreground tracking-wider uppercase">
                 Question {currentQuestionIndex + 1} of {quizQuestions.length}
             </h2>
           </div>
-          <Progress value={progressValue} className="w-full" />
+          <Progress value={progressValue} className="w-full h-2" />
         </CardHeader>
-        <CardContent className="min-h-[250px]">
-          <CardTitle className="text-2xl font-headline mb-6 text-center">
+        <CardContent className="min-h-[300px] flex flex-col items-center justify-center p-8">
+          <CardTitle className="text-3xl font-headline mb-8 text-center leading-tight">
             {currentQuestion.text}
           </CardTitle>
           <RadioGroup
             value={selectedOption ?? undefined}
             onValueChange={setSelectedOption}
-            className="flex flex-col gap-4 items-center"
+            className="flex flex-col gap-4 w-full max-w-md"
           >
             {currentQuestion.options.map((option) => (
-              <div key={option.value} className="flex items-center w-full max-w-xs">
-                <RadioGroupItem value={option.value.toString()} id={`${currentQuestion.id}-${option.value}`} className="h-5 w-5" />
-                <Label htmlFor={`${currentQuestion.id}-${option.value}`} className="ml-3 text-lg cursor-pointer">
+              <Label key={option.value} htmlFor={`${currentQuestion.id}-${option.value}`} className="flex items-center gap-4 p-4 border rounded-lg cursor-pointer hover:bg-accent has-[:checked]:bg-primary has-[:checked]:text-primary-foreground has-[:checked]:border-primary transition-colors">
+                <RadioGroupItem value={option.value.toString()} id={`${currentQuestion.id}-${option.value}`} className="h-5 w-5 border-muted-foreground has-[:checked]:border-primary-foreground" />
+                <span className="text-lg font-medium">
                   {option.text}
-                </Label>
-              </div>
+                </span>
+              </Label>
             ))}
           </RadioGroup>
         </CardContent>
-        <CardFooter className="flex justify-between">
+        <CardFooter className="flex justify-between bg-secondary/30 p-4">
             <Button variant="outline" onClick={handleBack} >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
             </Button>
-          <Button onClick={handleNext} disabled={selectedOption === null}>
-            {currentQuestionIndex < quizQuestions.length - 1 ? "Next" : "Finish Assessment"}
-          </Button>
+            {isLastQuestion ? (
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button disabled={selectedOption === null}>Finish Assessment</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                        <AlertDialogTitle>Are you ready to submit?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Your results will be analyzed to provide personalized feedback. You can review your answers before submitting.
+                        </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                        <AlertDialogCancel>Review Answers</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleFinish}>Submit and See Results</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            ) : (
+                <Button onClick={handleNext} disabled={selectedOption === null}>
+                    Next
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                </Button>
+            )}
         </CardFooter>
       </Card>
     </div>
