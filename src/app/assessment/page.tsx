@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 type Answer = {
   questionId: string;
@@ -76,10 +76,10 @@ export default function AssessmentPage() {
   const handleBack = () => {
     if (currentQuestionIndex > 0) {
       setCurrentQuestionIndex(currentQuestionIndex - 1);
-      // Also remove the last answer
-      const previousAnswer = answers[answers.length - 1];
+      const lastAnswer = answers[answers.length - 1];
       setAnswers(answers.slice(0, -1));
-      setSelectedOption(previousAnswer ? previousAnswer.answerValue.toString() : null);
+      // Restore the selected option for the previous question
+      setSelectedOption(answers.length > 1 ? answers[answers.length - 2].answerValue.toString() : null);
     } else {
         router.back();
     }
